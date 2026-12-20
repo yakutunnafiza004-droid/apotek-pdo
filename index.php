@@ -1,70 +1,35 @@
 <?php
-require '../config/koneksi.php';
+require 'config/koneksi.php';
 
-$stmt = $pdo->query("
-    SELECT obat.*, kategori_obat.nama_kategori
-    FROM obat
-    JOIN kategori_obat
-    ON obat.id_kategori = kategori_obat.id_kategori
-    ORDER BY obat.id_obat DESC
-");
+$jml_kategori = $pdo->query("SELECT COUNT(*) FROM kategori_obat")->fetchColumn();
+$jml_obat = $pdo->query("SELECT COUNT(*) FROM obat")->fetchColumn();
 
-$obatList = $stmt->fetchAll();
-
-$title = "Data Obat";
-$active_menu = "obat";
+// Pengaturan Template
+$title = "Dashboard";
+$active_menu = "dashboard";
 
 ob_start();
 ?>
 
 <div class="header-section">
-    <h2>Data Obat</h2>
-    <a href="tambah.php" class="btn btn-primary">+ Tambah Obat</a>
+    <h2>Dashboard Apotek</h2>
 </div>
 
-<table>
-    <thead>
-        <tr>
-            <th>No</th>
-            <th>Nama Obat</th>
-            <th>Kategori</th>
-            <th>Harga</th>
-            <th>Stok</th>
-            <th>Aksi</th>
-        </tr>
-    </thead>
+<p>Praktikum CRUD PHP PDO dengan sistem <strong>Master Layout Templating</strong>.</p>
 
-    <tbody>
-        <?php if (empty($obatList)): ?>
-            <tr>
-                <td colspan="6">Belum ada data obat.</td>
-            </tr>
-        <?php else: ?>
-            <?php $no = 1; ?>
-            <?php foreach ($obatList as $row): ?>
-                <tr>
-                    <td><?= $no++ ?></td>
-                    <td><?= htmlspecialchars($row['nama_obat']) ?></td>
-                    <td><?= htmlspecialchars($row['nama_kategori']) ?></td>
-                    <td>Rp <?= number_format($row['harga'], 0, ',', '.') ?></td>
-                    <td><?= htmlspecialchars($row['stok']) ?></td>
-                    <td>
-                        <a href="edit.php?id=<?= $row['id_obat'] ?>"
-                           class="btn btn-warning">Edit</a>
+<div class="card-grid">
+    <div class="card">
+        <h3>Total Kategori Obat</h3>
+        <p><?= $jml_kategori ?> Kategori</p>
+    </div>
 
-                        <a href="hapus.php?id=<?= $row['id_obat'] ?>"
-                           class="btn btn-danger"
-                           onclick="return confirm('Yakin ingin menghapus obat ini?')">
-                            Hapus
-                        </a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        <?php endif; ?>
-    </tbody>
-</table>
+    <div class="card">
+        <h3>Total Jenis Obat</h3>
+        <p><?= $jml_obat ?> Item</p>
+    </div>
+</div>
 
 <?php
 $content = ob_get_clean();
-require '../layout/template.php';
+require 'layout/template.php';
 ?>
